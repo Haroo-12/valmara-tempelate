@@ -37,7 +37,7 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-30 flex flex-col overflow-x-hidden overflow-y-auto bg-obsidian lg:grid lg:grid-cols-[44%_56%] lg:grid-rows-1 lg:overflow-hidden"
+      className="fixed inset-0 z-30 flex flex-col overflow-x-hidden overflow-y-auto bg-obsidian lg:grid lg:grid-cols-[30%_40%_30%] lg:grid-rows-1 lg:overflow-hidden"
       style={{
         opacity: isClosing ? 0 : 1,
         transform: isClosing ? 'scale(0.965)' : 'scale(1)',
@@ -55,12 +55,12 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
           background: `radial-gradient(ellipse 55% 65% at 76% 42%, ${selected.glow}2e, transparent 72%)`,
         }}
       />
-      <section className="relative order-2 flex flex-1 flex-col px-6 pb-10 pt-6 md:px-12 lg:order-1 lg:min-h-0 lg:pb-8 lg:pt-10">
+      <section className="relative order-2 flex flex-1 flex-col px-6 pb-10 pt-6 md:px-12 lg:order-1 lg:min-h-0 lg:px-10 lg:pb-8 lg:pt-10 xl:px-14">
         <div className="relative my-auto">
         <p className="preview-line eyebrow">
           N°0{selectedIndex + 1} · {selected.concentration} — {selected.size}
         </p>
-        <h2 className="preview-line mt-2 font-display text-4xl font-medium leading-[1.02] text-bone md:text-5xl lg:text-[clamp(2.6rem,7vh,3.6rem)]">
+        <h2 className="preview-line mt-2 font-display text-4xl font-medium leading-[1.02] text-bone md:text-5xl lg:text-[clamp(2.2rem,5.6vh,3rem)]">
           {firstWord}{' '}
           <span className="italic" style={{ color: selected.glow }}>
             {restWords}
@@ -70,20 +70,20 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
           {selected.description}
         </p>
 
-        <dl className="preview-line mt-5 hidden max-w-md md:mt-9 lg:mt-6 lg:block">
+        <dl className="preview-line mt-5 hidden max-w-md md:mt-9 lg:mt-4 lg:block">
           {[
             ['Top', selected.notes.top],
             ['Heart', selected.notes.heart],
             ['Base', selected.notes.base],
           ].map(([label, value]) => (
-            <div key={label} className="flex items-baseline gap-8 border-t border-line py-2.5 last:border-b md:py-3.5 lg:py-2.5">
+            <div key={label} className="flex items-baseline gap-8 border-t border-line py-2.5 last:border-b md:py-3.5 lg:py-2">
               <dt className="w-14 shrink-0 text-[0.58rem] uppercase tracking-[0.35em] text-bone-dim">{label}</dt>
               <dd className="font-display text-base font-light text-bone md:text-lg lg:text-base">{value}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="preview-line mt-5 flex items-baseline gap-5 md:mt-8 lg:mt-6">
+        <div className="preview-line mt-5 flex items-baseline gap-5 md:mt-8 lg:mt-4">
           <p className="font-display text-3xl font-light text-bone md:text-4xl lg:text-[2rem]">${selected.price}</p>
           <p className="text-[0.6rem] uppercase tracking-[0.3em] text-bone-dim">
             Extrait · {selected.size}
@@ -102,7 +102,7 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
           </span>
         </button>
 
-        <div className="preview-line mt-7 flex flex-wrap items-center gap-x-9 gap-y-3 md:mt-12 lg:mt-8">
+        <div className="preview-line mt-7 flex flex-wrap items-center gap-x-9 gap-y-3 md:mt-12 lg:mt-5">
           <button
             type="button"
             onClick={onBack}
@@ -134,7 +134,7 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
         </div>
 
         {/* Collection progress */}
-        <div className="preview-line mt-6 flex max-w-md items-center gap-2 lg:mt-7">
+        <div className="preview-line mt-6 flex max-w-md items-center gap-2 lg:mt-4">
           {Array.from({ length: totalCount }).map((_, i) => (
             <button
               key={i}
@@ -192,6 +192,17 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
         </div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-obsidian/55 via-transparent to-black/35" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-obsidian to-transparent lg:hidden" />
+      </section>
+
+      {/* Empty dark stone space — right 30% stays quiet */}
+      <section aria-hidden="true" className="relative order-3 hidden overflow-hidden lg:block">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 55% at 30% 42%, rgba(236,229,216,0.05), transparent 70%), linear-gradient(to right, rgba(0,0,0,0.25), rgba(0,0,0,0.72))',
+          }}
+        />
       </section>
     </div>
   );

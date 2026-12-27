@@ -114,31 +114,6 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
           mixBlendMode: 'screen',
         }}
       />
-      {/* Index */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-4 top-3.5 text-[0.58rem] tracking-[0.4em] transition-colors duration-700 sm:left-5 sm:top-4"
-        style={{ color: isActive ? perfume.glow : 'rgba(236,229,216,0.45)' }}
-      >
-        N°0{index + 1}
-      </span>
-      {/* Name label, appears on hover (always visible on mobile) */}
-      <span
-        className={`absolute bottom-[3.5%] left-1/2 -translate-x-1/2 whitespace-nowrap text-center transition-all duration-500 ${
-          isActive ? 'translate-y-0 opacity-100' : 'opacity-0 sm:translate-y-2'
-        }`}
-      >
-        <span className="block font-display text-2xl font-light italic" style={{ color: perfume.glow }}>
-          {perfume.name}
-        </span>
-        <span
-          className="mx-auto mt-1.5 block h-px w-10 transition-all duration-700"
-          style={{ background: perfume.glow, opacity: isActive ? 0.9 : 0 }}
-        />
-        <span className="mt-1.5 block text-[0.58rem] uppercase tracking-[0.3em] text-bone-dim">
-          {perfume.family} · ${perfume.price}
-        </span>
-      </span>
     </button>
   );
 }

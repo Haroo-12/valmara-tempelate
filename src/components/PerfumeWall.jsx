@@ -57,7 +57,7 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
       />
 
       {/* Niches */}
-      <div className="absolute inset-x-4 bottom-[24%] top-[13%] flex flex-wrap content-start gap-3 sm:inset-x-8 sm:bottom-[22%] sm:top-[8%] sm:flex-nowrap sm:gap-5 lg:inset-x-14">
+      <div className="absolute inset-x-4 bottom-[21%] top-[11%] flex flex-wrap content-start gap-3 sm:inset-x-8 sm:bottom-[20%] sm:top-[9%] sm:flex-nowrap sm:gap-5 lg:inset-x-14">
         {perfumes.map((perfume, i) => (
           <NicheCard
             key={perfume.id}
@@ -74,7 +74,7 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
       {/* Reflections on the dark floor band (desktop / tablet) */}
       <div
         aria-hidden="true"
-        className="reflection-mask pointer-events-none absolute inset-x-8 top-[78%] hidden h-[19%] gap-5 opacity-35 blur-[6px] sm:flex lg:inset-x-14"
+        className="reflection-mask pointer-events-none absolute inset-x-8 top-[80%] hidden h-[18%] gap-5 opacity-80 blur-[4px] sm:flex lg:inset-x-14"
       >
         {perfumes.map((perfume) => (
           <div key={perfume.id} className="relative min-w-0 flex-1 basis-0 overflow-hidden">
@@ -82,9 +82,9 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
               src={perfume.image}
               alt=""
               draggable={false}
-              className="absolute inset-0 h-full w-full -scale-y-100 object-cover object-[50%_38%]"
+              className="absolute inset-0 h-full w-full -scale-y-100 object-cover object-[50%_82%]"
               style={{
-                filter: `brightness(${activeId === perfume.id ? 0.75 : 0.42}) saturate(1.05)`,
+                filter: `brightness(${activeId === perfume.id ? 0.95 : 0.62}) saturate(1.05)`,
                 transition: 'filter 0.8s ease',
               }}
             />
@@ -93,7 +93,18 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[78%] hidden h-px bg-gradient-to-r from-transparent via-bone/25 to-transparent sm:block"
+        className="pointer-events-none absolute inset-x-0 top-[80%] hidden h-px bg-gradient-to-r from-transparent via-bone/35 to-transparent sm:block"
+      />
+
+      {/* Glassy floor sheen over the reflections */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 top-[80%] hidden sm:block"
+        style={{
+          background:
+            'linear-gradient(to bottom, rgba(236,229,216,0.14), rgba(236,229,216,0.03) 34%, rgba(0,0,0,0.38) 92%)',
+          backdropFilter: 'blur(1.5px)',
+        }}
       />
 
       {/* Floating dust in the light */}
@@ -115,53 +126,6 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
       </div>
 
 
-      {/* Headline */}
-      <div
-        className="pointer-events-none absolute bottom-7 left-6 z-10 md:bottom-11 md:left-12"
-        style={{
-          opacity: zooming ? 0 : 1 - scrollProgress * 1.4,
-          transform: `translateY(${scrollProgress * -34}px)`,
-          transition: 'opacity 0.7s ease',
-        }}
-      >
-        <p className="wall-line eyebrow">{brand.tagline} · Collection N°1</p>
-        <h1 className="wall-line mt-2.5 font-display text-4xl font-medium leading-[1.02] text-bone md:text-6xl">
-          The{' '}
-          <span className="italic transition-colors duration-700" style={{ color: active ? active.glow : '#c8a15a' }}>
-            Obsidian
-          </span>{' '}
-          Hours
-        </h1>
-        <p className="wall-line mt-3 max-w-sm text-sm leading-relaxed text-bone-dim">{brand.collectionNote}</p>
-        <p className="wall-line eyebrow mt-4 !text-bone-dim sm:hidden">Touch a niche to come closer</p>
-      </div>
-
-      {/* Bottom-right prompt + scroll hint */}
-      <div
-        className="pointer-events-none absolute bottom-7 right-6 z-10 hidden flex-col items-end gap-5 md:bottom-11 md:right-12 md:flex"
-        style={{ opacity: zooming ? 0 : 1 - scrollProgress * 1.4, transition: 'opacity 0.7s ease' }}
-      >
-        <p className="wall-line text-right">
-          {active ? (
-            <span className="eyebrow !text-bone">
-              <span
-                className="mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle transition-colors duration-700"
-                style={{ background: active.glow }}
-              />
-              {active.name} — Come closer
-            </span>
-          ) : (
-            <span className="eyebrow !text-bone-dim">
-              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-gold align-middle" />
-              Select a perfume
-            </span>
-          )}
-        </p>
-        <div className="wall-line flex flex-col items-center gap-2">
-          <span className="text-[0.55rem] uppercase tracking-[0.42em] text-bone-dim/80">Scroll</span>
-          <span className="scroll-line block h-10 w-px bg-gradient-to-b from-gold/80 to-transparent" />
-        </div>
-      </div>
     </div>
   );
 }

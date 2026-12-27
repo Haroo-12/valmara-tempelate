@@ -1,13 +1,12 @@
-import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { perfumes } from '../arrays/perfumes';
 import { gsap, EASE, motionDuration } from '../animations/gsapAnimations';
 import Header from '../components/Header';
 import PerfumeWall from '../components/PerfumeWall';
 import Footer from '../components/Footer';
-import LoadingFallback from '../components/LoadingFallback';
 import ErrorBoundary from '../components/ErrorBoundary';
 
-const PerfumePreview = lazy(() => import('../components/PerfumePreview'));
+const loadPreview = () => import('../components/PerfumePreview');
 
 // Play the entrance animation on first load only, so returning
 // from Checkout (Back to Collection) is instant instead of replaying it.
@@ -24,6 +23,7 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
   const [zoomId, setZoomId] = useState(null);
   const [isClosing, setIsClosing] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [PreviewPage, setPreviewPage] = useState(null);
   const root = useRef(null);
   const transitionTimer = useRef(null);
 
@@ -42,7 +42,7 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
 
   useLayoutEffect(() => {
     if (homeEntrancePlayed) {
-      gsap.set('.niche-panel, .wall-line', { opacity: 1, y: 0 });
+      gsap.set('.niche-panel', { opacity: 1, y: 0 });
       return undefined;
     }
     homeEntrancePlayed = true;
@@ -60,28 +60,54 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
           { opacity: 0, y: 44, clipPath: 'inset(12% 0% 0% 0%)' },
           { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: motionDuration(1.5), stagger: 0.13 },
           0.15
-        )
-        .fromTo('.wall-line', { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(1.1), stagger: 0.12 }, '-=1.0');
+        );
     }, root);
     return () => ctx.revert();
   }, []);
 
-  const handleHover = useCallback((id) => {
-    setActiveId(id);
+  // Preload the preview so clicking a niche goes straight to it,
+  // with no loading indicator in between.
+  const preloadPreview = useCallback(() => {
+    loadPreview()
+      .then((module) => setPreviewPage(() => module.default))
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(preloadPreview, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timer = window.setTimeout(preloadPreview, 600);
+    return () => window.clearTimeout(timer);
+  }, [preloadPreview]);
+
+  const handleHover = useCallback(
+    (id) => {
+      setActiveId(id);
+      if (id) preloadPreview();
+    },
+    [preloadPreview]
+  );
 
   const handleSelect = useCallback((id) => {
     // Camera move: zoom toward the chosen niche, then open the preview.
     setActiveId(id);
     setZoomId(id);
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
-    transitionTimer.current = setTimeout(
-      () => {
+    const zoomMs = window.innerWidth < 640 ? 620 : 980;
+    // Wait for both the zoom and the preview code, then open directly.
+    Promise.all([
+      new Promise((resolve) => {
+        transitionTimer.current = setTimeout(resolve, zoomMs);
+      }),
+      loadPreview().then((module) => setPreviewPage(() => module.default)),
+    ])
+      .then(() => {
         setSelectedId(id);
         setZoomId(null);
-      },
-      window.innerWidth < 640 ? 620 : 980
-    );
+      })
+      .catch(() => setZoomId(null));
   }, []);
 
   const handleResetSelection = useCallback(() => {
@@ -147,10 +173,9 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
 
       {!selected && <Footer />}
 
-      {selected && (
+      {selected && PreviewPage && (
         <ErrorBoundary fullScreen title="Unable to open preview" onReset={handleResetSelection}>
-          <Suspense fallback={<LoadingFallback fullScreen label="Opening extrait" />}>
-            <PerfumePreview
+            <PreviewPage
               selected={selected}
               selectedIndex={selectedIndex}
               totalCount={perfumes.length}
@@ -160,7 +185,6 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
               onSelectIndex={handleSelectIndex}
               onAddToBag={onAddToBag}
             />
-          </Suspense>
         </ErrorBoundary>
       )}
 
