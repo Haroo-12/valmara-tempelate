@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 
 function BagDrawer({
@@ -11,6 +11,39 @@ function BagDrawer({
   onRemoveItem,
   onCheckout,
 }) {
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const resetTimerRef = useRef(null);
+
+  // Reset the button whenever the bag is reopened.
+  useEffect(() => {
+    if (isOpen) setIsCheckingOut(false);
+  }, [isOpen]);
+
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
+
+  const handleCheckoutClick = () => {
+    if (isCheckingOut) return;
+    setIsCheckingOut(true);
+    // Let the "Checkout..." feedback paint before navigating.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        try {
+          onCheckout();
+        } catch {
+          setIsCheckingOut(false);
+          return;
+        }
+        // Safety reset if navigation somehow does not happen.
+        resetTimerRef.current = window.setTimeout(() => setIsCheckingOut(false), 4000);
+      });
+    });
+  };
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -190,10 +223,12 @@ function BagDrawer({
             </p>
             <button
               type="button"
-              onClick={onCheckout}
-              className="group mt-5 flex w-full cursor-pointer items-center justify-center gap-3 bg-gold px-6 py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.32em] text-obsidian transition-colors hover:bg-gold-soft"
+              onClick={handleCheckoutClick}
+              disabled={isCheckingOut}
+              aria-busy={isCheckingOut}
+              className="group mt-5 flex w-full cursor-pointer items-center justify-center gap-3 bg-gold px-6 py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.32em] text-obsidian transition-colors hover:bg-gold-soft disabled:cursor-wait disabled:opacity-70"
             >
-              Checkout
+              {isCheckingOut ? 'Checkout...' : 'Checkout'}
               <ArrowRight
                 size={14}
                 className="transition-transform duration-300 group-hover:translate-x-1"

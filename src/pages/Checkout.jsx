@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Lock, Minus, Plus, Trash2 } from 'lucide-react';
 import { brand } from '../arrays/perfumes';
 
@@ -62,6 +62,33 @@ export default function Checkout({
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [orderConfirmation, setOrderConfirmation] = useState(null);
+  const [isGoingBack, setIsGoingBack] = useState(false);
+  const resetTimerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+    },
+    []
+  );
+
+  const handleBackClick = () => {
+    if (isGoingBack) return;
+    setIsGoingBack(true);
+    // Let the "Going Back..." feedback paint before navigating.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        try {
+          onBack();
+        } catch {
+          setIsGoingBack(false);
+          return;
+        }
+        // Safety reset if navigation somehow does not happen.
+        resetTimerRef.current = window.setTimeout(() => setIsGoingBack(false), 4000);
+      });
+    });
+  };
 
   const shipping = 0;
   const total = subtotal + shipping;
@@ -144,10 +171,12 @@ export default function Checkout({
       <main className="mx-auto max-w-6xl px-6 py-10 md:px-10 md:py-14">
         <button
           type="button"
-          onClick={onBack}
-          className="mb-8 inline-flex cursor-pointer items-center gap-2 text-[0.63rem] uppercase tracking-[0.32em] text-bone-dim transition-colors hover:text-gold"
+          onClick={handleBackClick}
+          disabled={isGoingBack}
+          aria-busy={isGoingBack}
+          className="mb-8 inline-flex cursor-pointer items-center gap-2 text-[0.63rem] uppercase tracking-[0.32em] text-bone-dim transition-colors hover:text-gold disabled:cursor-wait disabled:opacity-60"
         >
-          <ArrowLeft size={13} /> Back to collection
+          <ArrowLeft size={13} /> {isGoingBack ? 'Going Back...' : 'Back to Collection'}
         </button>
 
         {orderConfirmation ? (
