@@ -1,0 +1,155 @@
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { gsap, EASE, motionDuration } from '../animations/gsapAnimations';
+
+function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigate, onAddToBag }) {
+  const containerRef = useRef(null);
+  const imgRef = useRef(null);
+  const [imgState, setImgState] = useState('loading');
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete) {
+      setImgState(img.naturalWidth > 0 ? 'loaded' : 'error');
+    } else {
+      setImgState('loading');
+    }
+  }, [selected.id, selected.image]);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({ defaults: { ease: EASE } })
+        .fromTo('.preview-img', { scale: 1.22, opacity: 0.5 }, { scale: 1, opacity: 1, duration: motionDuration(1.5) })
+        .fromTo('.preview-line', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(0.95), stagger: 0.09 }, '-=1.05');
+    }, containerRef);
+    return () => ctx.revert();
+  }, [selected.id]);
+
+  const nameParts = selected.name.split(' ');
+  const firstWord = nameParts[0];
+  const restWords = nameParts.slice(1).join(' ');
+
+  return (
+    <div
+      ref={containerRef}
+      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-obsidian lg:grid lg:grid-cols-2 lg:overflow-hidden"
+    >
+      <section className="relative order-2 flex flex-1 flex-col px-6 pb-10 pt-6 md:px-12 lg:order-1 lg:h-full lg:overflow-y-auto lg:pb-12 lg:pt-28">
+        <div className="my-auto">
+        <p className="preview-line eyebrow">
+          N°0{selectedIndex + 1} · {selected.concentration} — {selected.size}
+        </p>
+        <h2 className="preview-line mt-2 font-display text-4xl font-medium leading-[1.05] text-bone md:text-5xl">
+          {firstWord}{' '}
+          <span className="italic" style={{ color: selected.glow }}>
+            {restWords}
+          </span>
+        </h2>
+        <p className="preview-line mt-3 max-w-md text-sm leading-relaxed text-bone-dim md:mt-5 md:text-base">
+          {selected.description}
+        </p>
+
+        <dl className="preview-line mt-5 hidden max-w-md md:mt-9 lg:block">
+          {[
+            ['Top', selected.notes.top],
+            ['Heart', selected.notes.heart],
+            ['Base', selected.notes.base],
+          ].map(([label, value]) => (
+            <div key={label} className="flex items-baseline gap-8 border-t border-line py-2.5 last:border-b md:py-3.5">
+              <dt className="w-14 shrink-0 text-[0.58rem] uppercase tracking-[0.35em] text-bone-dim">{label}</dt>
+              <dd className="font-display text-base font-light text-bone md:text-lg">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="preview-line mt-5 flex items-baseline gap-5 md:mt-8">
+          <p className="font-display text-3xl font-light text-bone md:text-4xl">${selected.price}</p>
+          <p className="text-[0.6rem] uppercase tracking-[0.3em] text-bone-dim">
+            Extrait · {selected.size}
+          </p>
+        </div>
+
+        <button type="button" onClick={() => onAddToBag(selected)} className="preview-line group mt-4 cursor-pointer w-fit text-left md:mt-6">
+          <span className="flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.32em] text-bone">
+            Add to bag
+            <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1.5" />
+          </span>
+          <span className="mt-2 block h-px w-full" style={{ background: selected.glow }} />
+        </button>
+
+        <div className="preview-line mt-7 flex flex-wrap items-center gap-x-9 gap-y-3 md:mt-12">
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center gap-2 text-[0.63rem] uppercase tracking-[0.3em] text-bone-dim transition-colors hover:text-gold"
+          >
+            <ArrowLeft size={13} /> Back to the wall
+          </button>
+          <div className="flex items-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => onNavigate(-1)}
+              aria-label="Previous perfume"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-gold hover:text-gold md:h-10 md:w-10"
+            >
+              <ArrowLeft size={15} />
+            </button>
+            <span className="text-[0.63rem] tracking-[0.35em] text-bone-dim">
+              0{selectedIndex + 1} / 0{totalCount}
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate(1)}
+              aria-label="Next perfume"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-gold hover:text-gold md:h-10 md:w-10"
+            >
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      {/* Bottle close-up */}
+      <section className="relative order-1 h-[42svh] min-h-[260px] shrink-0 overflow-hidden bg-[#0d0c0a] pt-20 lg:order-2 lg:h-full lg:min-h-0 lg:pt-0">
+        <div className="relative h-full w-full">
+        {imgState === 'loading' && (
+          <div aria-hidden="true" className="skeleton-stone absolute inset-0 flex items-center justify-center">
+            <span className="velmara-spinner h-7 w-7" />
+          </div>
+        )}
+
+        {imgState === 'error' ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-stone-deep px-6 text-center">
+            <p className="font-display text-2xl font-light italic" style={{ color: selected.glow }}>
+              {selected.name}
+            </p>
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-bone-dim">
+              Image unavailable
+            </p>
+          </div>
+        ) : (
+          <img
+            ref={imgRef}
+            key={selected.id}
+            src={selected.image}
+            alt={`${selected.name} perfume bottle in its stone niche`}
+            draggable={false}
+            decoding="async"
+            onLoad={() => setImgState('loaded')}
+            onError={() => setImgState('error')}
+            className={`preview-img absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${
+              imgState === 'loaded' ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-obsidian/55 via-transparent to-black/35" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-obsidian to-transparent lg:hidden" />
+      </section>
+    </div>
+  );
+}
+
+export default memo(PerfumePreview);
