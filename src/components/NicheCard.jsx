@@ -44,6 +44,12 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
       onBlur={() => onHover(null)}
       onTouchStart={() => onHover(perfume.id)}
       onClick={handleClick}
+      style={{
+        boxShadow: isActive
+          ? `inset 0 0 0 1px ${perfume.glow}55, inset 0 -60px 80px -40px ${perfume.glow}66, 0 24px 60px -24px rgba(0,0,0,0.9)`
+          : 'inset 0 0 0 1px rgba(236,229,216,0.07), 0 24px 60px -28px rgba(0,0,0,0.9)',
+        transition: 'box-shadow 0.9s ease',
+      }}
       className={`niche-panel group relative min-w-0 shrink-0 cursor-pointer overflow-hidden bg-stone-deep sm:h-full sm:w-auto sm:shrink sm:flex-1 sm:basis-0 ${
         index < 2
           ? 'h-[calc(50%-6px)] w-[calc(50%-6px)]'
@@ -78,14 +84,40 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
             imgState === 'loaded' ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
-            // Hover: light only slightly brighter, never harsh
-            filter: `brightness(${isActive ? 1.32 : dimmed ? 0.62 : 0.9}) saturate(${isActive ? 1.12 : 1})`,
-            transform: isActive ? 'scale(1.035)' : 'scale(1)',
+            // Hover: the light rises, the bottle stays still
+            filter: `brightness(${isActive ? 1.34 : dimmed ? 0.55 : 0.88}) saturate(${isActive ? 1.14 : dimmed ? 0.82 : 1})`,
+            transform: isActive ? 'scale(1.045)' : 'scale(1)',
+            transition: 'filter 0.9s cubic-bezier(0.22,1,0.36,1), transform 1.4s cubic-bezier(0.22,1,0.36,1), opacity 0.7s ease',
           }}
         />
       )}
 
       <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/30" />
+      {/* Ceiling spotlight cone */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[72%] transition-opacity duration-1000"
+        style={{
+          opacity: isActive ? 1 : 0.28,
+          background: `linear-gradient(to bottom, ${perfume.glow}38, transparent 78%)`,
+          clipPath: 'polygon(38% 0, 62% 0, 96% 100%, 4% 100%)',
+          mixBlendMode: 'screen',
+        }}
+      />
+      {/* Inner hairline frame */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-2.5 border transition-colors duration-1000 sm:inset-3"
+        style={{ borderColor: isActive ? `${perfume.glow}44` : 'rgba(236,229,216,0.08)' }}
+      />
+      {/* Index */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-4 top-3.5 text-[0.58rem] tracking-[0.4em] transition-colors duration-700 sm:left-5 sm:top-4"
+        style={{ color: isActive ? perfume.glow : 'rgba(236,229,216,0.45)' }}
+      >
+        N°0{index + 1}
+      </span>
       {/* Name label, appears on hover (always visible on mobile) */}
       <span
         className={`absolute bottom-[3.5%] left-1/2 -translate-x-1/2 whitespace-nowrap text-center transition-all duration-500 ${
@@ -95,8 +127,12 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
         <span className="block font-display text-2xl font-light italic" style={{ color: perfume.glow }}>
           {perfume.name}
         </span>
-        <span className="mt-0.5 block text-[0.58rem] uppercase tracking-[0.3em] text-bone-dim">
-          N°0{index + 1} · ${perfume.price}
+        <span
+          className="mx-auto mt-1.5 block h-px w-10 transition-all duration-700"
+          style={{ background: perfume.glow, opacity: isActive ? 0.9 : 0 }}
+        />
+        <span className="mt-1.5 block text-[0.58rem] uppercase tracking-[0.3em] text-bone-dim">
+          {perfume.family} · ${perfume.price}
         </span>
       </span>
     </button>

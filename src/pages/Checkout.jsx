@@ -168,7 +168,7 @@ export default function Checkout({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-10 md:px-10 md:py-14">
+      <main className="fade-up mx-auto max-w-6xl px-6 py-10 md:px-10 md:py-14">
         <button
           type="button"
           onClick={handleBackClick}

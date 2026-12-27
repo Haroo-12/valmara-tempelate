@@ -4,7 +4,7 @@ import { brand } from '../arrays/perfumes';
 function Header({ bag, accentColor, onResetSelection, onOpenBag, preview = false }) {
   return (
     <header
-      className={`pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start px-6 py-6 md:px-12 ${
+      className={`fade-up pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start px-6 py-6 md:px-12 ${
         preview ? 'justify-end' : 'justify-between'
       }`}
     >

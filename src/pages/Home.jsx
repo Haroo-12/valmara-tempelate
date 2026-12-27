@@ -21,7 +21,11 @@ let homeEntrancePlayed = false;
 export default function Home({ bagCount, onAddToBag, onOpenBag }) {
   const [activeId, setActiveId] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
+  const [zoomId, setZoomId] = useState(null);
+  const [isClosing, setIsClosing] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const root = useRef(null);
+  const transitionTimer = useRef(null);
 
   const active = useMemo(
     () => perfumes.find((p) => p.id === activeId) ?? null,
@@ -43,10 +47,21 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
     }
     homeEntrancePlayed = true;
     const ctx = gsap.context(() => {
+      // Gallery lights rising: exposure ramp first, copy follows.
       gsap
         .timeline({ defaults: { ease: EASE } })
-        .fromTo('.niche-panel', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: motionDuration(1.4), stagger: 0.12 })
-        .fromTo('.wall-line', { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(1.1), stagger: 0.12 }, '-=0.9');
+        .fromTo(
+          '.wall-stage',
+          { filter: 'brightness(0.32) saturate(0.7)' },
+          { filter: 'brightness(1) saturate(1)', duration: motionDuration(1.9), clearProps: 'filter' }
+        )
+        .fromTo(
+          '.niche-panel',
+          { opacity: 0, y: 44, clipPath: 'inset(12% 0% 0% 0%)' },
+          { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: motionDuration(1.5), stagger: 0.13 },
+          0.15
+        )
+        .fromTo('.wall-line', { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(1.1), stagger: 0.12 }, '-=1.0');
     }, root);
     return () => ctx.revert();
   }, []);
@@ -56,12 +71,47 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
   }, []);
 
   const handleSelect = useCallback((id) => {
-    setSelectedId(id);
+    // Camera move: zoom toward the chosen niche, then open the preview.
+    setActiveId(id);
+    setZoomId(id);
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    transitionTimer.current = setTimeout(
+      () => {
+        setSelectedId(id);
+        setZoomId(null);
+      },
+      window.innerWidth < 640 ? 620 : 980
+    );
   }, []);
 
   const handleResetSelection = useCallback(() => {
-    setSelectedId(null);
-    setActiveId(null);
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    setZoomId(null);
+    setSelectedId((current) => {
+      if (!current) {
+        setActiveId(null);
+        return current;
+      }
+      // Reverse move: preview dissolves, the wall brightens back.
+      setIsClosing(true);
+      transitionTimer.current = setTimeout(() => {
+        setSelectedId(null);
+        setActiveId(null);
+        setIsClosing(false);
+      }, 620);
+      return current;
+    });
+  }, []);
+
+  const handleSelectIndex = useCallback((index) => {
+    const perfume = perfumes[index];
+    if (perfume) setSelectedId(perfume.id);
+  }, []);
+
+  const handleScroll = useCallback((e) => {
+    const el = e.currentTarget;
+    const max = el.scrollHeight - el.clientHeight;
+    setScrollProgress(max > 0 ? Math.min(1, el.scrollTop / max) : 0);
   }, []);
 
   const handleNavigate = useCallback(
@@ -79,8 +129,9 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
   return (
     <div
       ref={root}
+      onScroll={handleScroll}
       className={`grain relative h-[100svh] min-h-[540px] bg-obsidian ${
-        selected ? 'overflow-hidden' : 'overflow-y-auto'
+        selected ? 'overflow-hidden' : 'overflow-x-hidden overflow-y-auto'
       }`}
     >
       <PerfumeWall
@@ -88,6 +139,8 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
         activeId={activeId}
         active={active}
         hasSelection={Boolean(selected)}
+        zoomIndex={perfumes.findIndex((p) => p.id === zoomId)}
+        scrollProgress={scrollProgress}
         onHover={handleHover}
         onSelect={handleSelect}
       />
@@ -101,8 +154,10 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
               selected={selected}
               selectedIndex={selectedIndex}
               totalCount={perfumes.length}
+              isClosing={isClosing}
               onBack={handleResetSelection}
               onNavigate={handleNavigate}
+              onSelectIndex={handleSelectIndex}
               onAddToBag={onAddToBag}
             />
           </Suspense>

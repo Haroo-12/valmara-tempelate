@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { gsap, EASE, motionDuration } from '../animations/gsapAnimations';
 
-function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigate, onAddToBag }) {
+function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack, onNavigate, onSelectIndex, onAddToBag }) {
   const containerRef = useRef(null);
   const imgRef = useRef(null);
   const [imgState, setImgState] = useState('loading');
@@ -20,8 +20,13 @@ function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigat
     const ctx = gsap.context(() => {
       gsap
         .timeline({ defaults: { ease: EASE } })
-        .fromTo('.preview-img', { scale: 1.22, opacity: 0.5 }, { scale: 1, opacity: 1, duration: motionDuration(1.5) })
-        .fromTo('.preview-line', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(0.95), stagger: 0.09 }, '-=1.05');
+        .fromTo(
+          '.preview-img',
+          { scale: 1.28, opacity: 0.35, filter: 'brightness(0.55) blur(6px)' },
+          { scale: 1, opacity: 1, filter: 'brightness(1) blur(0px)', duration: motionDuration(1.7) }
+        )
+        .fromTo('.preview-line', { y: 38, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(1.0), stagger: 0.09 }, '-=1.15')
+        .fromTo('.preview-ghost', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: motionDuration(1.6) }, '-=1.2');
     }, containerRef);
     return () => ctx.revert();
   }, [selected.id]);
@@ -33,14 +38,37 @@ function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigat
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-30 flex flex-col overflow-x-hidden overflow-y-auto bg-obsidian lg:grid lg:grid-cols-2 lg:grid-rows-1 lg:overflow-hidden"
+      className="fixed inset-0 z-30 flex flex-col overflow-x-hidden overflow-y-auto bg-obsidian lg:grid lg:grid-cols-[44%_56%] lg:grid-rows-1 lg:overflow-hidden"
+      style={{
+        opacity: isClosing ? 0 : 1,
+        transform: isClosing ? 'scale(0.965)' : 'scale(1)',
+        filter: isClosing ? 'brightness(0.5)' : 'brightness(1)',
+        transition: 'opacity 0.62s ease, transform 0.62s cubic-bezier(0.65,0,0.25,1), filter 0.62s ease',
+      }}
     >
+      {/* Cross-fade through darkness when the perfume changes */}
+      <div key={selected.id} aria-hidden="true" className="dark-dissolve pointer-events-none absolute inset-0 z-20 bg-black" />
+      {/* Accent glow washing the stone */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-all duration-1000"
+        style={{
+          background: `radial-gradient(ellipse 55% 65% at 76% 42%, ${selected.glow}2e, transparent 72%)`,
+        }}
+      />
       <section className="relative order-2 flex flex-1 flex-col px-6 pb-10 pt-6 md:px-12 lg:order-1 lg:min-h-0 lg:pb-8 lg:pt-10">
-        <div className="my-auto">
+        {/* Ghost typography behind the copy */}
+        <span
+          aria-hidden="true"
+          className="preview-ghost ghost-name pointer-events-none absolute -left-3 top-16 hidden whitespace-nowrap font-display text-[7.5rem] font-light italic leading-none lg:block"
+        >
+          {firstWord}
+        </span>
+        <div className="relative my-auto">
         <p className="preview-line eyebrow">
           N°0{selectedIndex + 1} · {selected.concentration} — {selected.size}
         </p>
-        <h2 className="preview-line mt-2 font-display text-4xl font-medium leading-[1.05] text-bone md:text-5xl lg:text-[clamp(2.25rem,6vh,3rem)]">
+        <h2 className="preview-line mt-2 font-display text-4xl font-medium leading-[1.02] text-bone md:text-5xl lg:text-[clamp(2.6rem,7vh,3.6rem)]">
           {firstWord}{' '}
           <span className="italic" style={{ color: selected.glow }}>
             {restWords}
@@ -70,12 +98,16 @@ function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigat
           </p>
         </div>
 
-        <button type="button" onClick={() => onAddToBag(selected)} className="preview-line group mt-4 cursor-pointer w-fit text-left md:mt-6 lg:mt-5">
+        <button
+          type="button"
+          onClick={() => onAddToBag(selected)}
+          className="preview-line btn-shine group mt-4 w-fit cursor-pointer border px-6 py-3.5 text-left transition-colors duration-700 md:mt-6 lg:mt-5"
+          style={{ borderColor: `${selected.glow}88` }}
+        >
           <span className="flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.32em] text-bone">
             Add to bag
             <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1.5" />
           </span>
-          <span className="mt-2 block h-px w-full" style={{ background: selected.glow }} />
         </button>
 
         <div className="preview-line mt-7 flex flex-wrap items-center gap-x-9 gap-y-3 md:mt-12 lg:mt-8">
@@ -107,6 +139,27 @@ function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigat
               <ArrowRight size={15} />
             </button>
           </div>
+        </div>
+
+        {/* Collection progress */}
+        <div className="preview-line mt-6 flex max-w-md items-center gap-2 lg:mt-7">
+          {Array.from({ length: totalCount }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`View perfume ${i + 1}`}
+              onClick={() => onSelectIndex?.(i)}
+              className="group flex h-5 flex-1 cursor-pointer items-center"
+            >
+              <span
+                className="block h-px w-full transition-all duration-700 group-hover:opacity-80"
+                style={{
+                  background: i === selectedIndex ? selected.glow : 'rgba(236,229,216,0.22)',
+                  transform: i === selectedIndex ? 'scaleY(2)' : 'scaleY(1)',
+                }}
+              />
+            </button>
+          ))}
         </div>
         </div>
       </section>

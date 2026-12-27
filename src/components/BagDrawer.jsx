@@ -226,7 +226,7 @@ function BagDrawer({
               onClick={handleCheckoutClick}
               disabled={isCheckingOut}
               aria-busy={isCheckingOut}
-              className="group mt-5 flex w-full cursor-pointer items-center justify-center gap-3 bg-gold px-6 py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.32em] text-obsidian transition-colors hover:bg-gold-soft disabled:cursor-wait disabled:opacity-70"
+              className="btn-shine group mt-5 flex w-full cursor-pointer items-center justify-center gap-3 bg-gold px-6 py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.32em] text-obsidian transition-colors hover:bg-gold-soft disabled:cursor-wait disabled:opacity-70"
             >
               {isCheckingOut ? 'Checkout...' : 'Checkout'}
               <ArrowRight

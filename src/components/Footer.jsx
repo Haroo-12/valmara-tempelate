@@ -4,7 +4,24 @@ import { brand } from '../arrays/perfumes';
 
 function Footer() {
   return (
-    <footer className="relative z-30 -mt-6 rounded-t-[2rem] border-t border-white/15 bg-black/40 px-6 pb-10 pt-14 shadow-[0_-18px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl md:px-12">
+    <footer className="relative z-30 -mt-6 overflow-hidden rounded-t-[2rem] border-t border-white/15 bg-black/40 px-6 pb-10 pt-10 shadow-[0_-18px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl md:px-12">
+      {/* Slow marquee */}
+      <div aria-hidden="true" className="pointer-events-none mb-10 overflow-hidden border-b border-line pb-6">
+        <div className="marquee-track flex w-max whitespace-nowrap">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="flex items-center">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <span key={i} className="flex items-center">
+                  <span className="font-display text-3xl font-light italic text-bone/85">{brand.collection}</span>
+                  <span className="mx-8 h-1.5 w-1.5 rounded-full bg-gold" />
+                  <span className="text-[0.62rem] uppercase tracking-[0.42em] text-bone-dim">Five extraits · Small batch</span>
+                  <span className="mx-8 h-1.5 w-1.5 rounded-full bg-gold" />
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3 md:items-start">
         <div>
           <p className="font-display text-3xl tracking-[0.3em] text-bone">{brand.name}</p>
