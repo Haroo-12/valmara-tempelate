@@ -114,14 +114,6 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
         ))}
       </div>
 
-      {/* Vertical side label */}
-      <p
-        aria-hidden="true"
-        className="wall-line pointer-events-none absolute left-5 top-1/2 z-10 hidden -translate-y-1/2 text-[0.58rem] uppercase tracking-[0.5em] text-bone-dim/70 lg:block"
-        style={{ writingMode: 'vertical-rl', transform: 'translateY(-50%) rotate(180deg)' }}
-      >
-        Collection N°1 — Five Extraits
-      </p>
 
       {/* Headline */}
       <div

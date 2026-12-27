@@ -93,14 +93,24 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
       )}
 
       <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/30" />
-      {/* Ceiling spotlight cone */}
+      {/* Light cone emanating from the bulb inside the image */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[72%] transition-opacity duration-1000"
+        className="pointer-events-none absolute inset-x-0 top-[7%] h-[64%] transition-opacity duration-1000 sm:top-[11%]"
         style={{
-          opacity: isActive ? 1 : 0.28,
-          background: `linear-gradient(to bottom, ${perfume.glow}38, transparent 78%)`,
-          clipPath: 'polygon(38% 0, 62% 0, 96% 100%, 4% 100%)',
+          opacity: isActive ? 1 : 0.25,
+          background: `linear-gradient(to bottom, ${perfume.glow}52, ${perfume.glow}1f 45%, transparent 82%)`,
+          clipPath: 'polygon(46.5% 0, 53.5% 0, 94% 100%, 6% 100%)',
+          mixBlendMode: 'screen',
+        }}
+      />
+      {/* Bulb glow at the source of the light */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-[7%] h-16 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-1000 sm:top-[11%]"
+        style={{
+          opacity: isActive ? 0.95 : 0.35,
+          background: `radial-gradient(ellipse at center, ${perfume.glow}66, transparent 68%)`,
           mixBlendMode: 'screen',
         }}
       />
