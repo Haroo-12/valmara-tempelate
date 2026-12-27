@@ -25,8 +25,7 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
           { scale: 1.28, opacity: 0.35, filter: 'brightness(0.55) blur(6px)' },
           { scale: 1, opacity: 1, filter: 'brightness(1) blur(0px)', duration: motionDuration(1.7) }
         )
-        .fromTo('.preview-line', { y: 38, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(1.0), stagger: 0.09 }, '-=1.15')
-        .fromTo('.preview-ghost', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: motionDuration(1.6) }, '-=1.2');
+        .fromTo('.preview-line', { y: 38, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(1.0), stagger: 0.09 }, '-=1.15');
     }, containerRef);
     return () => ctx.revert();
   }, [selected.id]);
@@ -57,13 +56,6 @@ function PerfumePreview({ selected, selectedIndex, totalCount, isClosing, onBack
         }}
       />
       <section className="relative order-2 flex flex-1 flex-col px-6 pb-10 pt-6 md:px-12 lg:order-1 lg:min-h-0 lg:pb-8 lg:pt-10">
-        {/* Ghost typography behind the copy */}
-        <span
-          aria-hidden="true"
-          className="preview-ghost ghost-name pointer-events-none absolute -left-3 top-16 hidden whitespace-nowrap font-display text-[7.5rem] font-light italic leading-none lg:block"
-        >
-          {firstWord}
-        </span>
         <div className="relative my-auto">
         <p className="preview-line eyebrow">
           N°0{selectedIndex + 1} · {selected.concentration} — {selected.size}

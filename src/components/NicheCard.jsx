@@ -46,8 +46,8 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
       onClick={handleClick}
       style={{
         boxShadow: isActive
-          ? `inset 0 0 0 1px ${perfume.glow}55, inset 0 -60px 80px -40px ${perfume.glow}66, 0 24px 60px -24px rgba(0,0,0,0.9)`
-          : 'inset 0 0 0 1px rgba(236,229,216,0.07), 0 24px 60px -28px rgba(0,0,0,0.9)',
+          ? `inset 0 -60px 80px -40px ${perfume.glow}66, 0 24px 60px -24px rgba(0,0,0,0.9)`
+          : '0 24px 60px -28px rgba(0,0,0,0.9)',
         transition: 'box-shadow 0.9s ease',
       }}
       className={`niche-panel group relative min-w-0 shrink-0 cursor-pointer overflow-hidden bg-stone-deep sm:h-full sm:w-auto sm:shrink sm:flex-1 sm:basis-0 ${
@@ -113,12 +113,6 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
           background: `radial-gradient(ellipse at center, ${perfume.glow}66, transparent 68%)`,
           mixBlendMode: 'screen',
         }}
-      />
-      {/* Inner hairline frame */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-2.5 border transition-colors duration-1000 sm:inset-3"
-        style={{ borderColor: isActive ? `${perfume.glow}44` : 'rgba(236,229,216,0.08)' }}
       />
       {/* Index */}
       <span

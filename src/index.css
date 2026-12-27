@@ -160,11 +160,6 @@ body {
 }
 .dark-dissolve { animation: velmara-dark-dissolve 1.1s ease-out both; }
 
-.ghost-name {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(236,229,216,0.09);
-  user-select: none;
-}
 
 .btn-shine { position: relative; overflow: hidden; }
 .btn-shine::after {
