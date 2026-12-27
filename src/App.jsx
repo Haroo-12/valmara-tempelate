@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { HashRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { perfumes } from './arrays/perfumes';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -6,12 +6,24 @@ import LoadingFallback from './components/LoadingFallback';
 import BagDrawer from './components/BagDrawer';
 import Home from './pages/Home';
 
-const Checkout = lazy(() => import('./pages/Checkout'));
+const loadCheckout = () => import('./pages/Checkout');
+const Checkout = lazy(loadCheckout);
 
 function AppContent() {
   const navigate = useNavigate();
   const [cartEntries, setCartEntries] = useState([]);
   const [isBagOpen, setIsBagOpen] = useState(false);
+  const [CheckoutPage, setCheckoutPage] = useState(null);
+
+  // Resolve the checkout component ahead of time so clicking Checkout
+  // does not suspend (React holds a Suspense fallback for ~300ms even
+  // when the chunk is already downloaded). If it is not ready yet, the
+  // existing Suspense loading indicator below still shows.
+  const preloadCheckout = useCallback(() => {
+    loadCheckout()
+      .then((module) => setCheckoutPage(() => module.default))
+      .catch(() => {});
+  }, []);
 
   const cartItems = useMemo(() => {
     return cartEntries
@@ -71,8 +83,22 @@ function AppContent() {
   }, []);
 
   const handleOpenBag = useCallback(() => {
+    // Preload the checkout chunk while the bag is open so the
+    // Checkout button navigates immediately when clicked.
+    preloadCheckout();
     setIsBagOpen(true);
-  }, []);
+  }, [preloadCheckout]);
+
+  // Also preload checkout once the browser is idle after first load,
+  // without delaying the initial page.
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(preloadCheckout, { timeout: 2000 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timer = window.setTimeout(preloadCheckout, 1000);
+    return () => window.clearTimeout(timer);
+  }, [preloadCheckout]);
 
   const handleCloseBag = useCallback(() => {
     setIsBagOpen(false);
@@ -104,8 +130,8 @@ function AppContent() {
           path="/checkout"
           element={
             <ErrorBoundary fullScreen title="Unable to load checkout" onReset={handleBackToHome}>
-              <Suspense fallback={<LoadingFallback fullScreen label="Preparing checkout" />}>
-                <Checkout
+              {CheckoutPage ? (
+                <CheckoutPage
                   items={cartItems}
                   subtotal={subtotal}
                   onUpdateQuantity={handleUpdateQuantity}
@@ -114,7 +140,19 @@ function AppContent() {
                   onBack={handleBackToHome}
                   onOpenBag={handleOpenBag}
                 />
-              </Suspense>
+              ) : (
+                <Suspense fallback={<LoadingFallback fullScreen label="Preparing checkout" />}>
+                  <Checkout
+                    items={cartItems}
+                    subtotal={subtotal}
+                    onUpdateQuantity={handleUpdateQuantity}
+                    onRemoveItem={handleRemoveItem}
+                    onClearBag={handleClearBag}
+                    onBack={handleBackToHome}
+                    onOpenBag={handleOpenBag}
+                  />
+                </Suspense>
+              )}
             </ErrorBoundary>
           }
         />

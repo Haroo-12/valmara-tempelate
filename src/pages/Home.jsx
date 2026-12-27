@@ -9,6 +9,10 @@ import ErrorBoundary from '../components/ErrorBoundary';
 
 const PerfumePreview = lazy(() => import('../components/PerfumePreview'));
 
+// Play the entrance animation on first load only, so returning
+// from Checkout (Back to Collection) is instant instead of replaying it.
+let homeEntrancePlayed = false;
+
 /**
  * VELMARA — Home page.
  * Wall: five separate perfume niches. Hover = light slightly brighter.
@@ -33,6 +37,11 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
   const accentColor = selected ? selected.glow : '#c8a15a';
 
   useLayoutEffect(() => {
+    if (homeEntrancePlayed) {
+      gsap.set('.niche-panel, .wall-line', { opacity: 1, y: 0 });
+      return undefined;
+    }
+    homeEntrancePlayed = true;
     const ctx = gsap.context(() => {
       gsap
         .timeline({ defaults: { ease: EASE } })

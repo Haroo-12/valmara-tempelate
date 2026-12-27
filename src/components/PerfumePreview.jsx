@@ -112,7 +112,7 @@ function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigat
       </section>
 
       {/* Bottle close-up */}
-      <section className="relative order-1 h-[42svh] min-h-[260px] shrink-0 overflow-hidden bg-[#0d0c0a] pt-20 lg:order-2 lg:h-full lg:min-h-0 lg:pt-0">
+      <section className="relative order-1 h-[50svh] min-h-[300px] shrink-0 overflow-hidden bg-[#0d0c0a] pt-16 md:h-[42svh] md:min-h-[260px] md:pt-20 lg:order-2 lg:h-full lg:min-h-0 lg:pt-0">
         <div className="relative h-full w-full lg:my-6 lg:h-[calc(100%-3rem)]">
         {imgState === 'loading' && (
           <div aria-hidden="true" className="skeleton-stone absolute inset-0 flex items-center justify-center">
