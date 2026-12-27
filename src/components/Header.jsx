@@ -1,9 +1,14 @@
 import { memo } from 'react';
 import { brand } from '../arrays/perfumes';
 
-function Header({ bag, accentColor, onResetSelection, onOpenBag }) {
+function Header({ bag, accentColor, onResetSelection, onOpenBag, preview = false }) {
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between px-6 py-6 md:px-12">
+    <header
+      className={`pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start px-6 py-6 md:px-12 ${
+        preview ? 'justify-end' : 'justify-between'
+      }`}
+    >
+      {!preview && (
       <button
         type="button"
         onClick={onResetSelection}
@@ -14,15 +19,24 @@ function Header({ bag, accentColor, onResetSelection, onOpenBag }) {
           {brand.tagline}
         </span>
       </button>
-      <nav className="pointer-events-auto absolute left-1/2 top-6 hidden -translate-x-1/2 items-center gap-4 rounded-full border border-line bg-black/45 px-6 py-3 backdrop-blur-md sm:flex">
-        <button
-          type="button"
-          onClick={onResetSelection}
-          className="cursor-pointer text-sm text-bone transition-colors hover:text-gold"
-        >
-          Collection
-        </button>
-        <span className="h-1 w-1 rounded-full bg-bone-dim" />
+      )}
+      <nav
+        className={`pointer-events-auto absolute top-6 hidden items-center gap-4 rounded-full border border-line bg-black/45 px-6 py-3 backdrop-blur-md sm:flex ${
+          preview ? 'right-6 md:right-12' : 'left-1/2 -translate-x-1/2'
+        }`}
+      >
+        {!preview && (
+          <>
+            <button
+              type="button"
+              onClick={onResetSelection}
+              className="cursor-pointer text-sm text-bone transition-colors hover:text-gold"
+            >
+              Collection
+            </button>
+            <span className="h-1 w-1 rounded-full bg-bone-dim" />
+          </>
+        )}
         <button
           type="button"
           onClick={onOpenBag}

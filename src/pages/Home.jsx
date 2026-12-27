@@ -105,6 +105,7 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
         accentColor={accentColor}
         onResetSelection={handleResetSelection}
         onOpenBag={onOpenBag}
+        preview={Boolean(selected)}
       />
     </div>
   );
