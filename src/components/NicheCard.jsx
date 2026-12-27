@@ -42,9 +42,12 @@ function NicheCard({ perfume, index, isActive, dimmed, onHover, onSelect }) {
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(perfume.id)}
       onBlur={() => onHover(null)}
+      onTouchStart={() => onHover(perfume.id)}
       onClick={handleClick}
-      className={`niche-panel group relative cursor-pointer overflow-hidden bg-stone-deep sm:h-full sm:w-auto sm:flex-1 ${
-        index < 2 ? 'h-[49%] w-[calc(50%-6px)]' : 'h-[49%] w-[calc(33.333%-8px)]'
+      className={`niche-panel group relative min-w-0 shrink-0 cursor-pointer overflow-hidden bg-stone-deep sm:h-full sm:w-auto sm:shrink sm:flex-1 sm:basis-0 ${
+        index < 2
+          ? 'h-[calc(50%-6px)] w-[calc(50%-6px)]'
+          : 'h-[calc(50%-6px)] w-[calc(33.333%-8px)]'
       }`}
     >
       {imgState === 'loading' && (

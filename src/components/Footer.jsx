@@ -4,7 +4,7 @@ import { brand } from '../arrays/perfumes';
 
 function Footer() {
   return (
-    <footer className="relative z-30 -mt-6 rounded-t-[2rem] border-t border-line bg-black/70 px-6 pb-10 pt-14 backdrop-blur-xl md:px-12">
+    <footer className="relative z-30 -mt-6 rounded-t-[2rem] border-t border-white/15 bg-black/40 px-6 pb-10 pt-14 shadow-[0_-18px_60px_rgba(0,0,0,0.45)] backdrop-blur-2xl md:px-12">
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3 md:items-start">
         <div>
           <p className="font-display text-3xl tracking-[0.3em] text-bone">{brand.name}</p>

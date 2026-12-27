@@ -33,9 +33,9 @@ function PerfumePreview({ selected, selectedIndex, totalCount, onBack, onNavigat
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-obsidian lg:grid lg:grid-cols-2 lg:overflow-hidden"
+      className="fixed inset-0 z-30 flex flex-col overflow-x-hidden overflow-y-auto bg-obsidian lg:grid lg:grid-cols-2"
     >
-      <section className="relative order-2 flex flex-1 flex-col px-6 pb-10 pt-6 md:px-12 lg:order-1 lg:h-full lg:overflow-y-auto lg:pb-12 lg:pt-28">
+      <section className="relative order-2 flex flex-1 flex-col px-6 pb-10 pt-6 md:px-12 lg:order-1 lg:h-full lg:pb-12 lg:pt-28">
         <div className="my-auto">
         <p className="preview-line eyebrow">
           N°0{selectedIndex + 1} · {selected.concentration} — {selected.size}

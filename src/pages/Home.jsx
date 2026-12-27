@@ -52,6 +52,7 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
 
   const handleResetSelection = useCallback(() => {
     setSelectedId(null);
+    setActiveId(null);
   }, []);
 
   const handleNavigate = useCallback(
@@ -67,7 +68,12 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
   );
 
   return (
-    <div ref={root} className="grain relative h-[100svh] min-h-[540px] overflow-y-auto bg-obsidian">
+    <div
+      ref={root}
+      className={`grain relative h-[100svh] min-h-[540px] bg-obsidian ${
+        selected ? 'overflow-hidden' : 'overflow-y-auto'
+      }`}
+    >
       <PerfumeWall
         perfumes={perfumes}
         activeId={activeId}
