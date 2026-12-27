@@ -5,12 +5,75 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="VELMARA — a cinematic maison de parfum. Five extraits, composed for the dark hours." />
     <title>VELMARA — Maison de Parfum</title>
+    <style>
+      html,
+      body {
+        background: #0b0a08;
+      }
+      #initial-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0b0a08;
+        opacity: 1;
+        transition: opacity 0.55s ease;
+      }
+      #initial-loader.initial-loader--done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .initial-loader__bar {
+        position: relative;
+        width: min(180px, 42vw);
+        height: 2px;
+        overflow: hidden;
+        background: rgba(236, 229, 216, 0.14);
+      }
+      .initial-loader__bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 42%;
+        background: linear-gradient(90deg, transparent, #c8a15a, #e3c98f, transparent);
+        animation: initial-loader-slide 1.15s ease-in-out infinite;
+      }
+      @keyframes initial-loader-slide {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(260%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #initial-loader {
+          transition: none;
+        }
+        .initial-loader__bar::after {
+          animation: none;
+          transform: translateX(70%);
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        #initial-loader {
+          display: none;
+        }
+      </style>
+    </noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
+    <div id="initial-loader" role="status" aria-label="Loading">
+      <div class="initial-loader__bar" aria-hidden="true"></div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
