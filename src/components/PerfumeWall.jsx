@@ -74,7 +74,7 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
       {/* Reflections on the dark floor band (desktop / tablet) */}
       <div
         aria-hidden="true"
-        className="reflection-mask pointer-events-none absolute inset-x-8 top-[80%] hidden h-[18%] gap-5 opacity-80 blur-[4px] sm:flex lg:inset-x-14"
+        className="reflection-mask pointer-events-none absolute inset-x-8 top-[80%] hidden h-[18%] gap-5 opacity-75 blur-[2px] sm:flex lg:inset-x-14"
       >
         {perfumes.map((perfume) => (
           <div key={perfume.id} className="relative min-w-0 flex-1 basis-0 overflow-hidden">
@@ -103,7 +103,6 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
         style={{
           background:
             'linear-gradient(to bottom, rgba(236,229,216,0.14), rgba(236,229,216,0.03) 34%, rgba(0,0,0,0.38) 92%)',
-          backdropFilter: 'blur(1.5px)',
         }}
       />
 
@@ -126,6 +125,39 @@ function PerfumeWall({ perfumes, activeId, active, hasSelection, zoomIndex, scro
       </div>
 
 
+      {/* Headline */}
+      <div
+        className="pointer-events-none absolute bottom-7 left-6 z-10 md:bottom-10 md:left-12"
+        style={{
+          opacity: zooming ? 0 : 1 - scrollProgress * 1.4,
+          transform: `translateY(${scrollProgress * -34}px)`,
+          transition: 'opacity 0.7s ease',
+        }}
+      >
+        <p className="wall-line eyebrow">{brand.tagline} · Collection N°1</p>
+        <h1 className="wall-line mt-2 font-display text-4xl font-medium leading-[1.02] text-bone md:text-5xl">
+          The{' '}
+          <span className="italic transition-colors duration-700" style={{ color: active ? active.glow : '#c8a15a' }}>
+            Obsidian
+          </span>{' '}
+          Hours
+        </h1>
+        <p className="wall-line mt-2.5 max-w-sm text-sm leading-relaxed text-bone-dim">{brand.collectionNote}</p>
+      </div>
+
+      <p
+        className="wall-line pointer-events-none absolute bottom-7 right-6 z-10 hidden text-right md:bottom-10 md:right-12 md:block"
+        style={{ opacity: zooming ? 0 : 1 - scrollProgress * 1.4, transition: 'opacity 0.7s ease' }}
+      >
+        {active ? (
+          <span className="eyebrow !text-bone">{active.name} — Come closer</span>
+        ) : (
+          <span className="eyebrow !text-bone-dim">
+            <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-gold align-middle" />
+            Select a perfume
+          </span>
+        )}
+      </p>
     </div>
   );
 }

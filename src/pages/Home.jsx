@@ -42,7 +42,7 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
 
   useLayoutEffect(() => {
     if (homeEntrancePlayed) {
-      gsap.set('.niche-panel', { opacity: 1, y: 0 });
+      gsap.set('.niche-panel, .wall-line', { opacity: 1, y: 0 });
       return undefined;
     }
     homeEntrancePlayed = true;
@@ -60,7 +60,8 @@ export default function Home({ bagCount, onAddToBag, onOpenBag }) {
           { opacity: 0, y: 44, clipPath: 'inset(12% 0% 0% 0%)' },
           { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: motionDuration(1.5), stagger: 0.13 },
           0.15
-        );
+        )
+        .fromTo('.wall-line', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: motionDuration(1.1), stagger: 0.12 }, '-=1.0');
     }, root);
     return () => ctx.revert();
   }, []);
